@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3b6b3a">
+  <link rel="manifest" href="manifest.json">
+  <title>Mi Ganado</title>
+  <style>
+    :root { --g:#3b6b3a; --bg:#f4f1ea; --card:#fff; --tx:#222; --mut:#777; --red:#b23a2e; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--tx); }
+    header { background:var(--g); color:#fff; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { font-size:18px; margin:0; }
+    main { max-width:720px; margin:0 auto; padding:12px 16px 80px; }
+    nav { display:flex; gap:8px; margin:12px 0; }
+    nav button { flex:1; }
+    button, .btn { background:var(--g); color:#fff; border:0; border-radius:8px; padding:10px 14px; font-size:15px; cursor:pointer; }
+    button.sec { background:#e3ded2; color:var(--tx); }
+    button.danger { background:var(--red); }
+    button.active { outline:3px solid #9fc79e; }
+    button:disabled { opacity:.5; }
+    input, textarea { width:100%; padding:10px; border:1px solid #cfc9bb; border-radius:8px; font-size:16px; background:#fff; }
+    label { display:block; font-size:13px; color:var(--mut); margin:10px 0 4px; }
+    .card { background:var(--card); border-radius:12px; padding:12px; margin:10px 0; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+    .stats { display:flex; gap:10px; }
+    .stat { flex:1; text-align:center; }
+    .stat b { display:block; font-size:30px; }
+    .stat span { font-size:13px; color:var(--mut); }
+    .photos { display:flex; gap:6px; margin-top:8px; }
+    .photos img { flex:1; min-width:0; aspect-ratio:1; object-fit:cover; border-radius:8px; background:#ddd; cursor:pointer; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .tag { font-size:12px; padding:2px 8px; border-radius:20px; background:#dcebd9; color:var(--g); }
+    .tag.v { background:#f3dcd8; color:var(--red); }
+    .pickers { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .pick { border:2px dashed #cfc9bb; border-radius:10px; aspect-ratio:1; display:flex; align-items:center; justify-content:center; text-align:center; font-size:13px; color:var(--mut); position:relative; overflow:hidden; cursor:pointer; }
+    .pick img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .pick input { display:none; }
+    .hidden { display:none !important; }
+    .msg { padding:10px; border-radius:8px; margin:10px 0; background:#fff3cd; }
+    .msg.err { background:#f8d7da; }
+    .chk { display:flex; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid #eee; }
+    .chk input { width:auto; }
+    #viewer { position:fixed; inset:0; background:rgba(0,0,0,.9); display:flex; align-items:center; justify-content:center; z-index:10; }
+    #viewer img { max-width:100%; max-height:100%; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🐄 Mi Ganado</h1>
+    <button id="btn-logout" class="sec hidden">Salir</button>
+  </header>
+  <main>
+    <div id="msg"></div>
+
+    <!-- LOGIN -->
+    <section id="view-login" class="hidden">
+      <div class="card">
+        <label>Correo</label><input id="email" type="email" autocomplete="email">
+        <label>Contraseña</label><input id="password" type="password" autocomplete="current-password">
+        <div class="row" style="margin-top:14px">
+          <button id="btn-login">Entrar</button>
+          <button id="btn-signup" class="sec">Crear cuenta</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP -->
+    <section id="view-app" class="hidden">
+      <div class="card stats">
+        <div class="stat"><b id="n-active">0</b><span>Activos</span></div>
+        <div class="stat"><b id="n-sold">0</b><span>Vendidos</span></div>
+      </div>
+
+      <nav>
+        <button data-tab="animals" class="active">Animales</button>
+        <button data-tab="add" class="sec">Agregar</button>
+        <button data-tab="sell" class="sec">Vender</button>
+        <button data-tab="sales" class="sec">Ventas</button>
+      </nav>
+
+      <!-- Lista -->
+      <section id="tab-animals">
+        <input id="search" placeholder="Buscar por nombre...">
+        <div class="row" style="margin-top:8px">
+          <button id="f-activo" class="sec active">Activos</button>
+          <button id="f-vendido" class="sec">Vendidos</button>
+        </div>
+        <div id="list"></div>
+      </section>
+
+      <!-- Agregar -->
+      <section id="tab-add" class="hidden">
+        <div class="card">
+          <label>Nombre del animal</label><input id="a-name">
+          <label>Fotos (toca cada recuadro para abrir la cámara)</label>
+          <div class="pickers">
+            <label class="pick" data-key="front"><span>Frente</span><input type="file" accept="image/*" capture="environment"></label>
+            <label class="pick" data-key="left"><span>Lado izquierdo</span><input type="file" accept="image/*" capture="environment"></label>
+            <label class="pick" data-key="right"><span>Lado derecho</span><input type="file" accept="image/*" capture="environment"></label>
+          </div>
+          <button id="btn-save-animal" style="margin-top:14px;width:100%">Guardar animal</button>
+        </div>
+      </section>
+
+      <!-- Vender -->
+      <section id="tab-sell" class="hidden">
+        <div class="card">
+          <b>1. Selecciona los animales vendidos</b>
+          <div id="sell-list"></div>
+          <label>Fecha</label><input id="s-date" type="date">
+          <label>Comprador</label><input id="s-buyer">
+          <label>Guía (foto o PDF)</label><input id="s-guide" type="file" accept="image/*,application/pdf">
+          <label>Recibo de la guía (foto o PDF)</label><input id="s-receipt" type="file" accept="image/*,application/pdf">
+          <label>Notas</label><textarea id="s-notes" rows="2"></textarea>
+          <button id="btn-sell" style="margin-top:14px;width:100%">Registrar venta</button>
+        </div>
+      </section>
+
+      <!-- Historial de ventas -->
+      <section id="tab-sales" class="hidden"><div id="sales-list"></div></section>
+    </section>
+  </main>
+
+  <div id="viewer" class="hidden"><img alt=""></div>
+
+  <script type="module" src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  </script>
+</body>
+</html>
